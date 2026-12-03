@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rompecabezas de responsabilidad civil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Libre+Franklin:wght@400;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: compañero de estudio, directo y animado, sin ruido.
+   IDEA: la página del libro con llaves, donde tú rellenas con lapicero azul.
+   PICTURE: el propio cuadro de llaves, con huecos que se llenan a mano y se resaltan.
+   COLOUR and TYPE: papel blanco, tinta azul de lapicero, resaltador amarillo; Libre Franklin + Caveat + Source Serif.
+   LAYOUT: elegir cuadro, jugar arriba, fichas abajo fijas en móvil. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131c);--pap:light-dark(#f4f6fb,#181c28);--ink:light-dark(#171a24,#e8ebf4);--mut:light-dark(#5a6072,#a3a9bb);--blue:light-dark(#1d3cb0,#8ea6ff);--hl:light-dark(#ffe94a,#6b5d00);--red:light-dark(#c62f22,#ff8b7c);--ok:light-dark(#127a46,#6fe0a2);--ln:light-dark(#dfe3ee,#2b3142)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Libre Franklin',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:18px max(5vw,16px) 20px}
+.top h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+.top p{margin:6px 0 0;opacity:.9;max-width:62ch}
+.top .hand{font-family:Caveat,cursive;font-size:1.15em;background:linear-gradient(transparent 55%,#ffe94a88 55%);padding:0 3px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+</style>
+<header class="top">
+  <h1>Rompecabezas de responsabilidad civil</h1>
+  <p>Los 10 cuadros de Lovón Sánchez convertidos en juego. Rellena los huecos, <span class="hand">enlaza</span> conceptos con su definición y ordena las listas hasta saberlas de memoria.</p>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{text-align:left;background:var(--pap);border:0;border-radius:14px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:6px;min-height:118px;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card .num{font-family:Caveat,cursive;font-size:30px;line-height:1;color:var(--blue)}
+.card b{font-size:16px;line-height:1.25}
+.card small{color:var(--mut);font-size:13px}
+.marks{display:flex;gap:10px;font-size:13px;color:var(--mut);margin-top:auto}
+.marks span.s{color:var(--blue);font-weight:700}
+.sorp{grid-column:1/-1;background:var(--hl);color:#1a1600;border:0;border-radius:14px;padding:16px 18px;text-align:left;font-weight:700;font-size:18px}
+.sorp small{display:block;font-weight:400;font-size:14px}
+.how{color:var(--mut);font-size:14px;margin:16px 0 0}
+</style>
+<main class="wrap" id="app"></main>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.back{border:0;background:var(--pap);border-radius:999px;padding:10px 16px;min-height:44px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:2px solid var(--ln);background:transparent;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab:disabled{opacity:.35;cursor:default}
+h2.t{font-size:clamp(22px,4vw,30px);line-height:1.1;margin:6px 0 2px}
+.ref{color:var(--mut);font-size:14px;margin-bottom:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+.opt{border:0;background:var(--pap);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px}
+.opt.on{outline:2px solid var(--blue);color:var(--blue);font-weight:700}
+.score{margin-left:auto;font-size:14px;color:var(--mut)}
+.score b{color:var(--ink)}
+details.tip{background:var(--pap);border-radius:12px;padding:10px 14px;margin:0 0 14px}
+details.tip summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:28px}
+details.tip li{margin:4px 0}
+</style>
+
+<style>
+.board{background:var(--bg);border:2px solid var(--ln);border-radius:16px;padding:14px 14px 18px;margin-bottom:12px}
+.root{font-weight:800;letter-spacing:.02em;color:var(--blue);margin-bottom:4px}
+.n{margin:5px 0}
+.lb{font-weight:600}
+.px{color:var(--mut);font-weight:600;margin-right:4px}
+.g{margin:3px 0 6px 6px;padding:2px 0 2px 14px;border-left:2px solid var(--blue);border-radius:14px 0 0 14px}
+.df{font-family:'Source Serif 4',Georgia,serif;font-size:15px;color:var(--mut);margin:3px 0;line-height:1.45}
+.nodef .df{display:none}
+.it{margin:3px 0}
+.it::before{content:"•";color:var(--blue);margin-right:6px}
+.slot{border:0;border-bottom:2px dashed var(--blue);background:transparent;min-width:120px;min-height:36px;padding:2px 8px;color:var(--mut);font-size:14px;vertical-align:middle;border-radius:4px 4px 0 0}
+.slot.sel{background:var(--hl);color:#1a1600}
+.slot.ok{border-bottom-color:transparent;font-family:Caveat,cursive;font-size:23px;line-height:1.1;color:var(--blue);background:linear-gradient(transparent 58%,var(--hl) 58%);cursor:default;min-width:0;text-align:left}
+.slot.hint{color:var(--red)}
+.bank{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:2px solid var(--ln);padding:8px 2px 10px;max-height:30vh;overflow:auto;box-shadow:0 -10px 20px -14px #0006}
+.bank h3{margin:0 0 8px;font-size:14px;color:var(--mut);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;background:var(--pap);border-radius:10px;padding:8px 12px;min-height:44px;font-size:15px;text-align:left;box-shadow:inset 0 -2px 0 var(--ln)}
+.chip.sel{background:var(--blue);color:#fff;box-shadow:none}
+.bad{animation:sh .35s}
+@media(max-width:600px){.bank{max-height:26vh}.chip{padding:6px 10px;font-size:14px;min-height:40px}.bank h3{margin-bottom:6px}}
+@keyframes sh{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+</style>
+
+<style>
+.mt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:14px;align-items:start}
+@media(max-width:680px){.mt{grid-template-columns:1fr}.qs{display:flex;flex-wrap:wrap;gap:8px}.qs .q{width:auto}}
+.qs{display:grid;gap:8px}
+.q{border:2px solid var(--ln);background:var(--bg);border-radius:12px;padding:8px 12px;min-height:44px;text-align:left;font-weight:600;width:100%}
+.q small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.q.sel{border-color:var(--blue);background:var(--blue);color:#fff}.q.sel small{color:#dfe6ff}
+.q.done,.a.done{opacity:.5;cursor:default}
+.as{display:grid;gap:8px}
+.a{border:2px solid var(--ln);background:var(--pap);border-radius:12px;padding:10px 14px;text-align:left;font-family:'Source Serif 4',Georgia,serif;font-size:15px;line-height:1.45;min-height:44px}
+.a.done{background:linear-gradient(transparent 0,transparent),var(--pap);border-color:var(--ok)}
+.tag{display:inline-block;font-family:'Libre Franklin',sans-serif;font-weight:700;font-size:13px;color:var(--ok);margin-right:6px}
+.ord .done{display:flex;flex-direction:column;gap:6px;margin:10px 0 14px;padding:0;list-style:none}
+.ord .done li{font-family:Caveat,cursive;font-size:24px;color:var(--blue);line-height:1.1}
+.ord .done li span{font-family:'Libre Franklin',sans-serif;font-size:14px;color:var(--mut);margin-right:8px}
+.ord .done li.empty{font-family:inherit;font-size:14px;color:var(--mut)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.next{border:0;background:var(--blue);color:#fff;border-radius:12px;padding:12px 18px;min-height:44px;font-weight:700;margin-top:14px}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov.on{display:flex}
+.box{background:var(--bg);border-radius:18px;padding:22px 22px 18px;max-width:420px;width:100%;text-align:center}
+.box .big{font-family:Caveat,cursive;font-size:56px;line-height:1;color:var(--blue)}
+.box h3{margin:6px 0;font-size:22px}
+.box p{color:var(--mut);margin:6px 0 14px}
+.box .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.box button{border:0;border-radius:12px;padding:12px 16px;min-height:44px;font-weight:700;background:var(--pap)}
+.box button.p{background:var(--blue);color:#fff}
+</style>
+<div class="ov" id="ov"><div class="box" id="box"></div></div>
+
+<style>
+.chip,.q{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.chip{cursor:grab}
+.ghost{position:fixed;z-index:50;pointer-events:none;margin:0;left:0;top:0;transform:translate(-50%,-60%) rotate(-2deg) scale(1.06);box-shadow:0 14px 30px #0006;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 15px/1.35 'Libre Franklin',sans-serif;text-align:left}
+.ghost small{color:#dfe6ff}
+.lift{opacity:.28}
+.slot.over,.a.over,.os.over{background:var(--hl);color:#1a1600;outline:2px solid var(--blue);outline-offset:1px}
+.bank{max-height:none}
+.more{font-size:13px;color:var(--mut);margin-top:8px}
+.os{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:2px dashed var(--blue);padding:4px 6px;border-radius:6px 6px 0 0}
+.os .k{color:var(--mut);font-weight:700;font-size:14px;width:1.8em}
+.os .v{color:var(--mut);font-size:14px}
+.os.ok{border-bottom-color:transparent}
+.os.ok .v{font-family:Caveat,cursive;font-size:24px;line-height:1.1;color:var(--blue);background:linear-gradient(transparent 58%,var(--hl) 58%)}
+.os-list{margin:8px 0 16px}
+.inst{font-size:14px;color:var(--mut);margin:-4px 0 12px}
+.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.12)}}
+</style>
+<script>
+{
+const D = [{"id": "297", "tree": {"l": "LA RESPONSABILIDAD CIVIL", "k": [{"l": "1. Evolución", "k": ["En la Antigüedad", "En Roma", "En Francia", "La Responsabilidad Civil en el Perú"]}, {"l": "2. Definición de responsabilidad civil", "k": ["Etimología", "Definición", "La Responsabilidad Civil", "Fundamentos de la Responsabilidad"]}, {"l": "3. Elementos", "k": ["Un obrar humano", "Antijuricidad de la conducta", "Nexo causal", "Culpabilidad", "Daño", "No frustrabilidad de la indemnización"]}, {"l": "4. Fuentes de la Responsabilidad", "k": ["Hecho propio", "Responsabilidad por hecho ajeno"]}, {"l": "5. Clases de Responsabilidad", "k": ["Responsabilidad contractual", "Responsabilidad extracontractual", "Responsabilidad funcional", "Diferencias entre la responsabilidad contractual, extracontractual y funcional"]}, {"l": "6. Reparación del daño", "k": ["Definición", "Fundamentos de la reparación", "Casos en que procede", "Casos en que no procede", "Formas de reparación del daño no patrimonial"]}]}, "t": "La responsabilidad civil (mapa general)", "ref": "Esquema general, pág. 297", "tips": ["Este Día Estudio Fuerte Con Repaso = Evolución, Definición, Elementos, Fuentes, Clases, Reparación.", "Evolución va de lo antiguo a lo cercano: Antigüedad, Roma, Francia, Perú.", "Clases: CEF = contractual, extracontractual, funcional, y al final sus diferencias."]}, {"id": "253", "tree": {"l": "ELEMENTOS DE LA RESPONSABILIDAD CIVIL", "k": [{"l": "1. Un obrar humano", "k": ["Hecho jurídico humano voluntario lícito o ilícito, que actualmente se denomina legal o ilegal, pues las definiciones de lícito o ilícito son más usadas en la esfera del Derecho Penal."]}, {"l": "2. Antijuricidad de la conducta", "k": [{"l": "Definición", "k": ["Se presenta antijuricidad de la conducta cuando está reprobada por el ordenamiento legal, o si se tiene en cuenta que lo acordado por las partes es ley, cuando afecta los convenios de éstas."]}, {"l": "Carácter objetivo de la antijuricidad de la conducta", "k": ["La antijuricidad tiene un carácter objetivo, quiere decir que el juicio de valor no es formulado con relación a la personalidad del autor; se refiere al acto mismo."]}]}, {"l": "3. Nexo causal", "k": [{"l": "Definición", "k": ["Es la relación que existe entre un hecho y la causa del mismo. El estudio del caso concreto llevará a determinar su causa exacta o verdadera."]}, {"l": "Diferencia entre nexo causal con culpabilidad", "k": ["Tanto una como otra son distintas maneras de establecer un ligamen entre dos fenómenos o seres independientes, pero la causalidad se refiere a la simple imputación física, en tanto que la culpa se refiere a la imputabilidad jurídica."]}, {"l": "Teorías", "k": ["Teoría de la equivalencia de condiciones", "Teoría de la causalidad adecuada", "Teoría de la causalidad eficiente", "Teoría de la causa próxima", "Teoría de la condición preponderante"]}, {"l": "Casos de interrupción del nexo causal", "k": ["Caso fortuito o fuerza mayor", "Hecho de un tercero", "Culpa de la víctima"]}]}, {"l": "4. Culpabilidad", "k": [{"l": "La culpabilidad es el género que comprende a las dos subespecies", "k": ["El dolo", "La culpa"]}]}, {"l": "5. El daño", "k": ["En sentido amplio significa toda suerte de mal, sea patrimonial o extrapatrimonial.", {"l": "Características", "k": ["Cierto", "Probado"]}, "Clases de daño (ver cuadro)"]}, {"l": "6. No frustrabilidad de la indemnización", "k": ["Se refiere a que la reparación del daño no debe encontrarse impedida de realizarse, ya sea por renuncia, por acto transaccional de las partes o por efecto de la prescripción extintiva."]}]}, "t": "Elementos de la responsabilidad civil", "ref": "Esquema N° 253, pág. 298", "tips": ["Óscar Anda Nervioso Cuando Da Notas = Obrar humano, Antijuricidad, Nexo causal, Culpabilidad, Daño, No frustrabilidad.", "Nexo causal = imputación física. Culpa = imputabilidad jurídica.", "Antijuricidad: se juzga el acto, no la personalidad del autor (carácter objetivo).", "Teorías: Ellos Aman Estudiar Para Pasar. Interrupción: fuerza mayor, tercero, víctima."]}, {"id": "255", "tree": {"l": "UN OBRAR HUMANO", "k": [{"l": "1. Concepto", "k": ["Es una conducta humana, positiva (comisión) o negativa (omisión) que origina un hecho jurídico, ya que dicha conducta tiene trascendencia en el mundo del Derecho o con relaciones de la vida reconocidos por el derecho objetivo."]}, {"l": "2. Hecho jurídico", "k": [{"l": "Naturales", "k": ["Son propios de la naturaleza, no tienen relevancia en la responsabilidad civil.", "Son independientes de la voluntad humana, no son lícitos ni ilícitos."]}, {"l": "Humano", "k": [{"l": "Según la voluntad", "k": [{"l": "Voluntario", "k": ["El agente ha actuado voluntariamente, aunque no necesariamente se hayan deseado los efectos producidos por su acto.", "El agente tiene discernimiento en su accionar, ha tenido la intención y lo hizo sin presiones internas (libertad)."]}, {"l": "Involuntario", "k": ["Derivado de una conducta humana no deseada y que ha sido ejecutado sin discernimiento o libertad."]}]}, {"l": "Según la ley", "k": [{"l": "Lícito", "k": ["Hecho que se ajusta a la norma legal o a la norma convencional, tanto en su origen como resultado."]}, {"l": "Ilícito", "k": ["Son hechos que violan el orden legal o el contrato entre las partes.", "En el fuero penal son los delitos y cuasi-delitos.", "Originan responsabilidad civil."]}]}]}]}]}, "t": "Un obrar humano", "ref": "Esquema N° 255, pág. 300", "tips": ["Comisión = conducta positiva (hacer). Omisión = conducta negativa (no hacer).", "Hecho jurídico: natural o humano. El humano se mira con dos filtros: según la voluntad y según la ley.", "Voluntario = discernimiento, intención y libertad (DIL)."]}, {"id": "256", "tree": {"l": "TEORÍAS DEL NEXO CAUSAL", "k": [{"l": "1. Equivalencia de las condiciones", "k": [{"l": "Hipótesis", "k": ["Todos los acontecimientos que han condicionado el daño son equivalentes, ya que todos son la causa del daño."]}, {"l": "Crítica", "k": ["No es admisible que todos los hechos sean considerados iguales en la causa del daño, ya que comprendería también a los eventos mediatos, remotos, condiciones antecedentes, factores concurrentes y aún los insignificantes, que son la causa jurídica del daño."]}]}, {"l": "2. Causalidad adecuada", "k": [{"l": "Hipótesis", "k": ["Solo las causas apropiadas o aptas deben ser consideradas como elementos causales del daño. Son admitidas las que normalmente producen perjuicio (juicio de probabilidad). No todos los acontecimientos que rodean un hecho serán causas del mismo."]}, {"l": "Crítica", "k": ["Es muy genérica e imprecisa, no precisa los elementos de juicio para determinar lo “adecuado”, “apto”."]}]}, {"l": "3. Causalidad eficiente", "k": [{"l": "Hipótesis", "k": ["Las causas deben ser eficientes (útiles) para provocar un daño, debe ser causa generadora de daño. Es la causa propia que por su acción produce algo, y las condiciones no producen el efecto, sino que permiten a la causa eficiente producirlo. La ocasión solo favorece la realización de la causa eficiente, no es necesaria para la producción del efecto."]}, {"l": "Crítica", "k": ["Es muy complejo establecer mayor eficiencia de una condición sobre otra."]}, {"l": "Contracrítica", "k": ["Corresponde al juez establecer mayor eficiencia."]}]}, {"l": "4. Causa próxima", "k": [{"l": "Hipótesis", "k": ["La causa es la condición más próxima al resultado, las otras siguen siendo simples condiciones."]}, {"l": "Crítica", "k": ["No se puede restringir a la causa inmediata, solo por ser más próxima. Implica desconocer la verdadera naturaleza de la causa, atribuyendo caprichosamente al último evento ser causa del daño. No responsabiliza a agentes detrás del agente inmediato."]}]}, {"l": "5. Condición preponderante", "k": [{"l": "Hipótesis", "k": ["Condición que rompe el equilibrio entre los factores favorables y contrarios a la producción del daño, influyendo decisivamente en el resultado."]}, {"l": "Crítica", "k": ["Confunde condición con causa. No existiría un equilibrio de condiciones, solo existe un estado regular de las cosas, el que puede afectarse por un hecho o conjunto de hechos que producen el daño."]}]}]}, "t": "Teorías del nexo causal", "ref": "Esquema N° 256, pág. 301", "tips": ["Ellos Aman Estudiar Para Pasar = Equivalencia, Adecuada, Eficiente, Próxima, Preponderante.", "Todas tienen hipótesis y crítica. Solo la eficiente tiene contracrítica: lo decide el juez.", "Defectos: la equivalencia mete demasiado, la adecuada es vaga, la eficiente es difícil de medir, la próxima es miope y la preponderante confunde condición con causa."]}, {"id": "258", "tree": {"l": "CASOS DE INTERRUPCIÓN DEL NEXO CAUSAL", "k": [{"l": "1. Caso fortuito o fuerza mayor", "k": [{"l": "1.1. Características", "k": [{"l": "No imputable al obligado o hecho ajeno", "k": ["Imprevisibilidad", "Irresistibilidad o inevitabilidad"]}, "Anónimo", "Extraordinario", "Notorio o público y de magnitud", {"l": "Otras características", "k": ["Hecho sobreviniente", "Hecho actual", "Obstáculo invencible"]}]}, {"l": "1.2. Efectos", "k": ["Si el demandado demuestra que el daño tiene por causa única un caso de fuerza mayor, debe ser exonerado enteramente.", "Si el perjuicio tiene como causa una negligencia o imprudencia del demandado y un caso de fuerza mayor, debe ser condenado por la totalidad. No puede repetir contra nadie, puesto que el caso de fuerza mayor es anónimo.", "Si el daño ha sido causado por fuerza mayor y por la víctima, existe una exoneración parcial del demandado."]}]}, {"l": "2. Hecho de tercero", "k": [{"l": "2.1. Características", "k": ["Causalidad", "No provocado", "Antijurídico", "Exterior, extraño"]}, {"l": "2.2. Efectos", "k": ["Cada uno de los coautores está obligado por la totalidad para con la víctima; por lo tanto, el hecho de un tercero no es una causa de exoneración.", "Los deudores contractuales que no cumplen con su obligación no responden, en principio, sino por una parte (codeudores mancomunados); cada uno de ellos."]}]}, {"l": "3. Culpa de la víctima", "k": [{"l": "3.1. Características", "k": ["Relación causal.", "Extraño y no imputable al ofensor.", "No es necesario la imprevisibilidad e irresistibilidad.", "Ilícito y culpable."]}, {"l": "3.2. Efectos", "k": ["Se exonera parcialmente al demandado, éste no debe reparar sino una fracción del daño, por quedar la otra parte a cargo de la víctima, es lo que se denomina la división de responsabilidad.", "El demandado queda exonerado del todo cuando la culpa de la víctima es intencional.", "Cuando la víctima no sobrevive al accidente, sus parientes pueden demandar reparación del perjuicio personal que esa muerte les causa."]}]}]}, "t": "Casos de interrupción del nexo causal", "ref": "Esquema N° 258, pág. 303", "tips": ["Fuerza mayor: Nadie Anticipa Este Naufragio = No imputable, Anónimo, Extraordinario, Notorio.", "Otras características: SAI = Sobreviniente, Actual, Invencible.", "Tercero: Cuidado, No Aceptes Extraños = Causalidad, No provocado, Antijurídico, Exterior.", "Fuerza mayor sola: exonera todo. Con culpa del demandado: paga todo. Con culpa de la víctima: exoneración parcial."]}, {"id": "259", "tree": {"l": "FORMAS DE CULPABILIDAD", "k": [{"l": "1. El dolo", "k": [{"l": "1.1. Definición", "k": ["Consiste en la maldad jurídica, el perjuicio consciente y en que se es consciente; la práctica voluntaria del mal; la mala intención, la crueldad, en resumen lo negativo en los valores sociales."]}, {"l": "1.2. Marco legal (Código Civil)", "k": ["El acto jurídico es anulable:", "Por incapacidad relativa del agente.", "Por vicio resultante del error, dolo, violencia o intimidación.", "Por simulación, cuando el acto real que lo contiene perjudica el derecho de tercero.", "Cuando la ley lo declara anulable."]}, {"l": "1.3. Elementos", "k": [{"l": "La conciencia", "k": ["Referida al conocimiento por parte del agente, de todas las diligencias objetivas contenidas en el tipo legal."]}, {"l": "La voluntad", "k": ["Comprende el conocimiento de los elementos del acto y antijuricidad de la conducta."]}]}, {"l": "1.4. Clases", "k": ["Vicios del consentimiento.", "Inejecución de obligaciones.", "Intención de causar daño."]}]}, {"l": "2. La culpa", "k": [{"l": "2.1. Definición", "k": ["Consiste en un estado intermedio entre dolo y el caso fortuito o la fuerza mayor."]}, {"l": "2.2. Criterios de apreciación", "k": [{"l": "In abstracto", "k": ["En virtud de la cual se apreciaba el comportamiento de una persona y se comparaba con el de un buen padre."]}, {"l": "In concreto", "k": ["Se aprecia la culpa de acuerdo a las condiciones personales del agente y circunstancias de tiempo y lugar."]}]}, {"l": "2.3. Marco legal (Art. 1320° del C.C.)", "k": ["Establece que actúa con culpa leve quien omite aquella diligencia ordinaria exigida por la naturaleza de la obligación y que corresponde a las circunstancias de las personas, del tiempo y del lugar."]}, {"l": "2.4. Casos que configuran la culpa", "k": ["Negligencia", "Imprudencia", "Impericia"]}, {"l": "2.5. Clases", "k": [{"l": "Por su amplitud", "k": ["Culpa lata", "Culpa leve", "Culpa levísima"]}, {"l": "Por el modo", "k": [{"l": "Culpa “in faciendo”", "k": ["Es por acto positivo del actor."]}, {"l": "Culpa “in non faciendo”", "k": ["Culpa por omisión."]}]}, {"l": "Por la situación jurídica", "k": ["Contractual, Extracontractual, Funcional"]}]}]}]}, "t": "Formas de culpabilidad", "ref": "Esquema N° 259, pág. 304", "tips": ["Dolo: Definición, Marco legal, Elementos, Clases. Culpa: Definición, Criterios, Marco legal, Casos, Clases.", "Anulabilidad: Ignacio Vende Sus Libros = Incapacidad relativa, Vicio, Simulación, la Ley lo declara.", "Casos de culpa: negligencia (hago menos), imprudencia (hago de más), impericia (no sé hacerlo).", "Por su amplitud, las tres L: lata, leve, levísima."]}, {"id": "260", "tree": {"l": "EL DAÑO", "k": [{"l": "1. Concepto", "k": ["Es la lesión de un interés o bien jurídico legalmente tutelado, que incluye los perjuicios que el individuo sufre en su persona y en sus bienes jurídicos. Comprende tanto el daño patrimonial como el daño extrapatrimonial (daño moral)."]}, {"l": "2. Características", "k": [{"l": "Cierto", "k": ["El daño debe existir, no es solo una apreciación subjetiva de quien lo afirma.", "Lesiona un bien jurídico tutelado por el Derecho."]}, {"l": "Probado", "k": ["Por regla general, el actor debe probar que el daño se produjo, aunque funcione la presunción de culpa."]}]}, {"l": "3. Clases", "k": [{"l": "Por su fuente", "k": [{"l": "Contractual", "k": ["Se produce como consecuencia del incumplimiento de una relación jurídica convencional (total, parcial, tardío o defectuoso)."]}, {"l": "Extracontractual", "k": ["Surge por incumplimiento de un deber general de diligencia (obrar negligente, imprudencia, o impericia, o por dolo), sin relación jurídica preexistente entre autor del daño y agraviado."]}, {"l": "Funcional", "k": ["Se produce como consecuencia del incumplimiento de una relación jurídica originada por el ejercicio de una función pública, al concretar un acto jurisdiccional ilícito."]}]}, {"l": "Por su naturaleza", "k": [{"l": "Patrimoniales", "k": ["Violación de los derechos patrimoniales, que tienen un valor pecuniario, que son cuantificables."]}, {"l": "Extrapatrimoniales (o morales)", "k": ["Violación de los derechos inherentes a la personalidad humana como vida, integridad física, el honor, etc."]}]}, {"l": "Por sus efectos", "k": [{"l": "En la persona", "k": [{"l": "Daño directo", "k": ["El agravio es sufrido por la víctima inmediata. Ej: persona atropellada por auto."]}, {"l": "Daño indirecto", "k": ["El agravio es sufrido por persona distinta al damnificado directo. Ej: daño ocasionado a familiares de víctima fallecida por comisión de un hecho ilícito."]}]}, {"l": "En el tiempo", "k": [{"l": "Daño actual", "k": ["Aparece netamente determinado al efectuarse la reclamación judicial."]}, {"l": "Daño futuro", "k": ["Cuya extensión y gravedad no aparecen precisas al interponer la demanda, porque el ilícito aún no ha producido todas sus consecuencias, pero pueden apreciarse por la sucesión normal de los hechos."]}, {"l": "Daño instantáneo", "k": ["El daño se produce inmediatamente. Ej: por disparo de revólver se hiere a una persona."]}, {"l": "Daño sucesivo", "k": ["El efecto del daño se prolonga indefinidamente. Ej: cortarle un dedo a una persona."]}]}]}]}]}, "t": "El daño", "ref": "Esquema N° 260, pág. 305", "tips": ["Características: CP = cierto y probado.", "Clases: Fuente (CEF), Naturaleza (patrimonial o extrapatrimonial), Efectos (en la persona y en el tiempo).", "En el tiempo: AFIS = Actual, Futuro, Instantáneo, Sucesivo."]}, {"id": "257", "tree": {"l": "NO FRUSTRABILIDAD DE LA INDEMNIZACIÓN", "k": [{"l": "1. Concepto", "k": ["Requisito de exigibilidad para la reparación por responsabilidad civil. La reparación no debe encontrarse impedida de realizarse, ya sea por renuncia, por acto transaccional de las partes o por efecto de la prescripción extintiva."]}, {"l": "2. Impedimentos a la reparación", "k": [{"l": "Renuncia", "k": ["Procede siempre en derechos disponibles.", "En derechos indisponibles solo procede pacto que limite la responsabilidad por culpa leve.", "Son nulos los pactos que excluyan o limiten responsabilidad por actos dolosos o con culpa inexcusable. (Art. 1328 CC)"]}, {"l": "Acto transaccional", "k": [{"l": "Transacción judicial", "k": ["Es el acuerdo entre las partes, dentro del proceso judicial, pactado mediante concesiones recíprocas respecto a un asunto dudoso o litigioso. (Art. 1302 CC)"]}, {"l": "Transacción extrajudicial", "k": ["Es el acuerdo de las partes legalizado ante notario público, pactado mediante concesiones recíprocas respecto a un asunto dudoso o litigioso."]}]}, {"l": "Prescripción extintiva", "k": [{"l": "Concepto", "k": ["Figura jurídica que extingue la acción por el paso del tiempo. Implica la inexigibilidad judicial de la obligación mas no la pérdida del derecho. (Art. 1989 CC)"]}, {"l": "Plazos (Art. 2001 CPC)", "k": ["A los diez años, la acción personal, la acción real, la que nace de una ejecutoria y la de nulidad del acto jurídico.", "A los siete años, la acción de daños y perjuicios derivados para las partes de la violación de un acto simulado.", "A los tres años, la acción para el pago de remuneraciones por servicios prestados como consecuencia de vínculo no laboral.", "A los dos años, la acción de anulabilidad, la acción revocatoria, la acción indemnizatoria por responsabilidad extracontractual y la que corresponda contra los representantes de incapaces derivada del ejercicio del cargo.", "A los quince años, la acción que proviene de pensión alimenticia."]}]}]}]}, "t": "No frustrabilidad de la indemnización", "ref": "Esquema N° 257, pág. 302", "tips": ["Impedimentos: RTP = Renuncia, Transacción, Prescripción.", "Plazos del art. 2001 en el orden del cuadro: 10, 7, 3, 2 y 15 años.", "Transacción judicial: dentro del proceso. Extrajudicial: ante notario."]}, {"id": "254", "tree": {"l": "CLASES DE RESPONSABILIDAD", "k": [{"l": "1. Por su fuente", "k": [{"l": "1.1. Contractual", "k": ["El que se produce como consecuencia de una relación jurídica convencional. Se deriva del incumplimiento de la obligación, de un cumplimiento tardío, o defectuoso o parcial."]}, {"l": "1.2. Extracontractual", "k": ["El que surge por el incumplimiento de un deber general de diligencia, no hubo relación jurídica preexistente entre los sujetos."]}, {"l": "1.3. Funcional", "k": ["El que se produce como consecuencia de una relación jurídica que deriva del desempeño de una función, generalmente pública, con los sujetos implicados."]}]}, {"l": "2. Por su naturaleza", "k": [{"l": "2.1. Patrimoniales", "k": ["Es aquel que significa la violación de alguno de los derechos pertenecientes al grupo de los derechos patrimoniales, aquellos que tienen un valor pecuniario."]}, {"l": "2.2. Extrapatrimoniales", "k": ["Son aquellos producidos a raíz de la violación de alguno de los derechos inherentes a la personalidad como la vida, la integridad física, el honor."]}]}, {"l": "3. Por sus efectos", "k": [{"l": "3.1. En la persona", "k": [{"l": "Daño directo", "k": ["Cuando el agravio es sufrido por la víctima inmediata."]}, {"l": "Daño indirecto", "k": ["Cuando el agravio es soportado por persona distinta al damnificado directo."]}]}, {"l": "3.2. En el tiempo", "k": [{"l": "Daño actual", "k": ["Es aquel cuya extensión aparece netamente determinada en el momento de efectuarse la reclamación judicial, por haber cerrado el ciclo de consecuencias ocasionado por el hecho ilícito."]}, {"l": "Daño futuro", "k": ["Es aquel cuya extensión y gravedad no aparecen precisadas en el momento de interponer la demanda, debido a que el hecho ilícito aún no ha producido todas sus consecuencias."]}, {"l": "Daño instantáneo", "k": ["Cuando el daño se produce de una sola vez."]}, {"l": "Daño sucesivo", "k": ["Cuando el efecto de una causa se prolonga indefinidamente en forma periódica o continua."]}]}]}]}, "t": "Clases de responsabilidad", "ref": "Esquema N° 254, pág. 299", "tips": ["Tres criterios: Fuente, Naturaleza, Efectos.", "Fuente: CEF = contractual, extracontractual, funcional.", "En el tiempo: AFIS = Actual, Futuro, Instantáneo, Sucesivo."]}, {"id": "261", "tree": {"l": "LA REPARACIÓN DEL DAÑO", "k": [{"l": "1. Concepto", "k": ["Es resarcir el daño, cualquiera sea la forma que adquiera la reparación.", "La restitución implica la devolución del bien que es objeto de daño, por lo que solo opera en daños de bienes patrimoniales."]}, {"l": "2. Fundamento de la reparación", "k": ["Por el principio de reparación plena o integral, la víctima debe ser resarcida por el daño causado.", "El principio “todo daño debe ser reparado”, basado en la equidad y la razón, exige que toda persona sea responsable de sus acciones y por tanto si causa daño debe repararlo."]}, {"l": "3. Procedencia", "k": [{"l": "Daño patrimonial", "k": ["Tiene derecho a la reparación la persona que sufre daños en sus bienes patrimoniales.", "Este tipo de daños ofrece menor dificultad en la comprobación y/o valoración.", "Se restaura la situación anterior o se integra el patrimonio mediante el equivalente pecuniario de la disminución en el patrimonio."]}, {"l": "Daño no patrimonial", "k": [{"l": "Hipótesis que no aceptan reparación", "k": [{"l": "Imposibilidad de ser demostrado jurídicamente", "k": [{"l": "Enunciado", "k": ["El daño moral sólo puede ser valorado por indicios exteriores fáciles de disimular, por lo que un juez no puede adquirir certeza total del daño."]}, {"l": "Crítica", "k": ["Es un problema probatorio que no demuestra la irreparabilidad del daño moral."]}]}, {"l": "Imposibilidad de compensar dolor con dinero", "k": [{"l": "Enunciado", "k": ["El Derecho no debería permitir la reparación de daños morales, por ser inmoral la compensación entre dolor sufrido y pago de suma de dinero."]}, {"l": "Crítica", "k": ["En realidad no resulta inmoral, porque la cantidad de dinero es proporcional a la gravedad del daño, para que pueda brindarse placeres o satisfacciones que atenúen o mitiguen el dolor."]}]}, {"l": "Constituye un enriquecimiento sin causa", "k": [{"l": "Enunciado", "k": ["La víctima se procura un beneficio económico no teniendo derecho, porque el bien dañado no tiene significación económica."]}, {"l": "Crítica", "k": ["Si se aceptara implicaría que la reparación de daño moral no se encuentra protegida por el Derecho."]}]}, {"l": "Indeterminación del número de personas perjudicadas", "k": [{"l": "Enunciado", "k": ["El número de agraviados por el daño es infinito. Ejemplo: en una muerte de persona, los perjudicados pueden ser infinitos."]}, {"l": "Crítica", "k": ["No obstante, el Derecho no faculta a todos a accionar."]}]}, {"l": "Imposibilidad de una valoración", "k": [{"l": "Enunciado", "k": ["El daño no patrimonial no es susceptible de valoración exacta."]}, {"l": "Crítica", "k": ["El daño no patrimonial no se repara en sentido estricto, solo se alivian sus efectos."]}]}]}, {"l": "Hipótesis que acepta la reparación", "k": [{"l": "Inmoralidad de la no reparación del daño", "k": ["Sería ilícito e inmoral que el Derecho permaneciera indiferente ante la lesión de los bienes morales. Atentaría contra los principios del ordenamiento jurídico."]}, {"l": "El rol protector del Derecho", "k": ["La indemnización del daño moral se asemeja más a una multa privada que a una reparación del perjuicio. Es una satisfacción del deseo de venganza que el agresor sufre cuando menos en su patrimonio."]}]}]}]}, {"l": "4. Improcedencia", "k": [{"l": "Ejercicio regular de un derecho", "k": ["Existen autorizaciones por la ley para causar daño, hay derechos de dañar. Ejemplo: el embargo trabado en un bien causa daño, no obstante es legal ante el incumplimiento de una deuda de parte del deudor."]}, {"l": "Legítima defensa", "k": ["Es la defensa intencional que realiza el sujeto pasivo de una agresión ilegítima con el objetivo de repeler dicha agresión con la autorización del derecho. Naturalmente esta defensa causa daño sobre el agresor o alguno de sus bienes."]}, {"l": "Estado de necesidad", "k": ["Estado extraordinario que consiste en un conflicto de bienes jurídicos por el cual una persona, en aras de proteger un interés jurídicamente relevante, puede dañar el bien jurídico opuesto, sin obligación de reparar."]}]}]}, "t": "La reparación del daño", "ref": "Esquema N° 261, pág. 306", "tips": ["Ramas: Concepto, Fundamento, Procedencia, Improcedencia.", "Las cinco del no: Pedro Dice Esto: Imposible Valorar = Prueba, Dolor con dinero, Enriquecimiento sin causa, Indeterminación, Valoración.", "Improcedencia: ELE = Ejercicio regular de un derecho, Legítima defensa, Estado de necesidad."]}];
+const app = document.getElementById('app'), ov = document.getElementById('ov'), box = document.getElementById('box'), top = document.querySelector('.top');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const split = l => { const m = /^(\d+(?:\.\d+)*\.?)\s+(.*)$/.exec(l); return m ? [m[1], m[2]] : ['', l]; };
+const isDef = s => s.length > 60;
+const shake = (...els) => { els.forEach(e => { if (!e) return; e.classList.remove('bad'); void e.offsetWidth; e.classList.add('bad'); }); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} };
+const pop = e => { e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); };
+const MODES = [['rellenar', 'Rellenar'], ['enlazar', 'Enlazar'], ['ordenar', 'Ordenar']];
+const LV = {facil: [.35, 'Fácil'], medio: [.65, 'Medio'], dificil: [1, 'Todo en blanco']};
+let P = {};
+try { P = JSON.parse(localStorage.getItem('rc-juego') || '{}') || {}; } catch (e) { P = {}; }
+const save = () => { try { localStorage.setItem('rc-juego', JSON.stringify(P)); } catch (e) {} };
+let S = null, lvl = 'medio', defs = true;
+const stars = e => e === 0 ? 3 : e <= 3 ? 2 : 1;
+const starTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+function home() {
+  S = null; top.hidden = false;
+  app.innerHTML = `<div class="grid">
+    <button class="sorp" data-sorp>Examen sorpresa<small>Te toca un cuadro al azar, como en el examen. Rellénalo completo.</small></button>
+    ${D.map((d, i) => `<button class="card" data-id="${i}"><span class="num">${i + 1}</span><b>${esc(d.t)}</b><small>${esc(d.ref)}</small>
+      <span class="marks">${MODES.map(([k, n]) => { const v = (P[d.id] || {})[k]; return `<span class="${v ? 's' : ''}">${n} ${v ? starTxt(v) : '·'}</span>`; }).join('')}</span></button>`).join('')}
+  </div>
+  <p class="how">Arrastra cada ficha con el dedo (o el mouse) hasta su casilla. Si la sueltas en la correcta se queda escrita; si no, rebota y cuenta como error. Tu avance se guarda en este navegador.</p>`;
+}
+function open(i, mode, lv) {
+  if (lv) lvl = lv;
+  S = {i, d: D[i], mode: mode || 'rellenar', err: 0, hints: 0};
+  top.hidden = true; draw(); window.scrollTo({top: 0});
+}
+function shell(inner, score, inst) {
+  const d = S.d;
+  const avail = {rellenar: true, enlazar: pairs(d.tree).length > 0, ordenar: lists(d.tree).length > 0};
+  return `<div class="bar"><button class="back" data-home>← Cuadros</button>
+    <div class="tabs">${MODES.map(([k, n]) => `<button class="tab ${S.mode === k ? 'on' : ''}" data-mode="${k}" ${avail[k] ? '' : 'disabled'}>${n}</button>`).join('')}</div></div>
+    <h2 class="t">${S.i + 1}. ${esc(d.t)}</h2><div class="ref">${esc(d.ref)}, Lovón Sánchez</div>
+    <details class="tip"><summary>Trucos para memorizar</summary><ul>${d.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>
+    <div class="opts">${score}</div><p class="inst">${inst}</p>${inner}`;
+}
+const setScore = h => { const sc = document.getElementById('sc'); if (sc) sc.innerHTML = h; };
+
+/* ---------- Rellenar ---------- */
+const TRAY = () => innerWidth > 760 ? 12 : 5;
+function rellenar() {
+  const all = [];
+  const walk = (n, root) => {
+    if (typeof n === 'string') { if (!isDef(n)) all.push(n); return; }
+    if (!root) all.push(split(n.l)[1]);
+    n.k.forEach(k => walk(k, false));
+  };
+  walk(S.d.tree, true);
+  const pick = new Set(shuf([...all.keys()]).slice(0, Math.max(1, Math.ceil(all.length * LV[lvl][0]))));
+  S.ans = all; S.filled = 0; S.total = pick.size; S.q = shuf([...pick]); S.selC = S.selS = null;
+  let idx = 0;
+  const slot = txt => { const my = idx++; return pick.has(my) ? `<button class="slot" data-s="${my}" data-dp="s">arrastra aquí</button>` : esc(txt); };
+  const r = (n, root) => {
+    if (typeof n === 'string') return isDef(n) ? `<p class="df">${esc(n)}</p>` : `<div class="it">${slot(n)}</div>`;
+    if (root) return `<div class="root">${esc(n.l)}</div><div class="g">${n.k.map(k => r(k, false)).join('')}</div>`;
+    const [px, tx] = split(n.l);
+    const head = slot(tx);
+    const kids = n.k.map(k => r(k, false)).join('');
+    return `<div class="n"><div class="lb">${px ? `<span class="px">${esc(px)}</span>` : ''}${head}</div><div class="g">${kids}</div></div>`;
+  };
+  const score = Object.entries(LV).map(([k, v]) => `<button class="opt ${lvl === k ? 'on' : ''}" data-lv="${k}">${v[1]}</button>`).join('') +
+    `<button class="opt ${defs ? '' : 'on'}" data-defs>${defs ? 'Ocultar definiciones' : 'Mostrar definiciones'}</button>
+     <button class="opt" data-hint>Pista</button><span class="score" id="sc"></span>`;
+  app.innerHTML = shell(`<div class="board ${defs ? '' : 'nodef'}">${r(S.d.tree, true)}</div>
+    <div class="bank"><h3>Tus fichas: arrástralas a su casilla</h3><div class="chips" id="chips"></div><div class="more" id="more"></div></div>`,
+    score, 'Lleva cada ficha a su casilla. Si la casilla está más arriba, arrastra hacia el borde superior y la pantalla sube sola.');
+  tray(); upd();
+}
+function tray() {
+  const ch = document.getElementById('chips'); if (!ch) return;
+  while (ch.children.length < TRAY() && S.q.length) {
+    const i = S.q.shift();
+    ch.insertAdjacentHTML('beforeend', `<button class="chip" data-dg="c" data-c="${i}">${esc(S.ans[i])}</button>`);
+  }
+  document.getElementById('more').textContent = S.q.length ? `Quedan ${S.q.length} fichas más por salir.` : '';
+}
+function upd() { setScore(`Colocadas <b>${S.filled}/${S.total}</b> · Errores <b>${S.err}</b>`); }
+function tryPlace(sEl, cEl) {
+  if (S.ans[+sEl.dataset.s] === S.ans[+cEl.dataset.c]) fill(sEl, cEl, false);
+  else { S.err++; shake(sEl, cEl); unsel(); upd(); }
+}
+function fill(sEl, cEl, hint) {
+  sEl.textContent = S.ans[+sEl.dataset.s]; sEl.className = 'slot ok' + (hint ? ' hint' : ''); sEl.disabled = true; sEl.removeAttribute('data-dp');
+  pop(sEl); S.filled++;
+  if (cEl) cEl.remove();
+  unsel(); tray(); upd();
+  if (S.filled === S.total) setTimeout(() => finish('rellenar'), 450);
+}
+function hint() {
+  const sEl = app.querySelector('.slot:not(.ok)'); if (!sEl) return;
+  const a = S.ans[+sEl.dataset.s];
+  let c = [...app.querySelectorAll('.chip')].find(c => S.ans[+c.dataset.c] === a) || null;
+  if (!c) { const k = S.q.findIndex(i => S.ans[i] === a); if (k >= 0) S.q.splice(k, 1); }
+  S.hints++; fill(sEl, c, true); sEl.scrollIntoView({block: 'center', behavior: 'smooth'});
+}
+function unsel() { document.querySelectorAll('.sel').forEach(e => e.classList.remove('sel')); if (S) S.selC = S.selS = S.selQ = null; }
+
+/* ---------- Enlazar ---------- */
+function pairs(tree) {
+  const out = [];
+  const walk = (n, parent) => {
+    if (typeof n === 'string') return;
+    if (parent && n.k.every(k => typeof k === 'string'))
+      out.push({q: split(n.l)[1], ctx: parent.root ? '' : split(parent.l)[1], a: n.k.join(' · ')});
+    n.k.forEach(k => walk(k, {l: n.l, root: !parent}));
+  };
+  walk(tree, null);
+  return out;
+}
+function enlazar(restart) {
+  if (restart || !S.queue) { S.queue = shuf(pairs(S.d.tree)); S.err = 0; S.done = 0; S.totalP = S.queue.length; }
+  S.round = S.queue.splice(0, 4); S.left = S.round.length; S.selQ = null;
+  const qs = shuf(S.round.map((p, i) => ({p, i}))), as = shuf(S.round.map((p, i) => ({p, i})));
+  app.innerHTML = shell(`<div class="mt"><div class="qs">${qs.map(({p, i}) => `<button class="q" data-dg="q" data-q="${i}">${p.ctx ? `<small>${esc(p.ctx)}</small>` : ''}${esc(p.q)}</button>`).join('')}</div>
+    <div class="as">${as.map(({p, i}) => `<button class="a" data-dp="a" data-a="${i}">${esc(p.a)}</button>`).join('')}</div></div>`,
+    `<span class="score" id="sc" style="margin-left:0"></span>`, 'Arrastra cada concepto y suéltalo sobre su definición.');
+  updE();
+}
+function updE() { setScore(`Enlazados <b>${S.done}/${S.totalP}</b> · Errores <b>${S.err}</b>`); }
+function match(qEl, aEl) {
+  if (qEl.dataset.q === aEl.dataset.a) {
+    S.done++; S.left--;
+    qEl.classList.add('done'); qEl.classList.remove('sel'); qEl.disabled = true; qEl.removeAttribute('data-dg');
+    aEl.classList.add('done'); aEl.disabled = true; aEl.removeAttribute('data-dp'); pop(aEl);
+    aEl.insertAdjacentHTML('afterbegin', `<span class="tag">✓ ${esc(S.round[+aEl.dataset.a].q)}</span>`);
+    S.selQ = null;
+    if (!S.left) setTimeout(() => S.queue.length ? enlazar() : finish('enlazar'), 600);
+  } else { S.err++; shake(qEl, aEl); }
+  updE();
+}
+
+/* ---------- Ordenar ---------- */
+function lists(tree) {
+  const out = [];
+  const walk = (n, root) => {
+    if (typeof n === 'string') return;
+    if (n.k.length >= 3) {
+      const items = n.k.map(k => typeof k === 'string' ? k : split(k.l)[1]);
+      if (!items.some(isDef)) out.push({t: root ? n.l : split(n.l)[1], items});
+    }
+    n.k.forEach(k => walk(k, false));
+  };
+  walk(tree, true);
+  return out;
+}
+function ordenar(restart) {
+  if (restart || !S.lq) { S.lq = lists(S.d.tree); S.li = 0; S.err = 0; }
+  const L = S.lq[S.li]; S.pos = 0;
+  const pool = shuf(L.items.map((t, i) => ({t, i})));
+  app.innerHTML = shell(`<div class="board ord"><div class="root">${esc(L.t)}</div>
+    <div class="os-list">${L.items.map((_, k) => `<div class="os" data-dp="o" data-p="${k}"><span class="k">${k + 1}.</span><span class="v">arrastra aquí</span></div>`).join('')}</div>
+    <div class="pool">${pool.map(({t, i}) => `<button class="chip" data-dg="o" data-o="${i}">${esc(t)}</button>`).join('')}</div></div>`,
+    `<span class="score" id="sc" style="margin-left:0"></span>`, `Arrastra los ${L.items.length} elementos a su número, en el orden del cuadro.`);
+  updO();
+}
+function updO() { setScore(`Lista <b>${S.li + 1}/${S.lq.length}</b> · Errores <b>${S.err}</b>`); }
+function placeOrder(el, slotEl) {
+  const L = S.lq[S.li], p = +slotEl.dataset.p;
+  if (slotEl.classList.contains('ok')) return;
+  if (L.items[+el.dataset.o] === L.items[p]) {
+    slotEl.classList.add('ok'); slotEl.removeAttribute('data-dp'); slotEl.querySelector('.v').textContent = L.items[p]; pop(slotEl);
+    el.remove(); S.pos++;
+    if (S.pos === L.items.length) {
+      if (S.li + 1 < S.lq.length) app.querySelector('.ord').insertAdjacentHTML('beforeend', `<button class="next" data-nextl>Siguiente lista →</button>`);
+      else setTimeout(() => finish('ordenar'), 450);
+    }
+  } else { S.err++; shake(el, slotEl); }
+  updO();
+}
+
+/* ---------- Final ---------- */
+function finish(mode) {
+  const e = S.err + S.hints, st = stars(e), id = S.d.id;
+  P[id] = P[id] || {};
+  if (mode !== 'rellenar' || lvl !== 'facil') P[id][mode] = Math.max(P[id][mode] || 0, st);
+  save();
+  const msg = e === 0 ? '¡Perfecto, sin un solo error!' : e <= 3 ? 'Muy bien, casi lo tienes.' : 'Vas bien. Repítelo una vez más y se te queda.';
+  const extra = mode === 'rellenar' && lvl !== 'dificil' ? `<button class="p" data-up>Subir de nivel</button>` : '';
+  box.innerHTML = `<div class="big">${starTxt(st)}</div><h3>${msg}</h3>
+    <p>${S.err} error${S.err === 1 ? '' : 'es'}${S.hints ? ` y ${S.hints} pista${S.hints === 1 ? '' : 's'}` : ''}.</p>
+    <div class="row">${extra}<button class="${extra ? '' : 'p'}" data-again>Otra vez</button><button data-close>Elegir otro cuadro</button></div>`;
+  ov.classList.add('on');
+}
+function draw() {
+  S.err = 0; S.hints = 0;
+  if (S.mode === 'rellenar') rellenar(); else if (S.mode === 'enlazar') enlazar(true); else ordenar(true);
+}
+
+/* ---------- Arrastrar y soltar ---------- */
+const DROP = {c: 's', q: 'a', o: 'o'};
+let dg = null;
+function targetAt(x, y, el) {
+  const e = document.elementFromPoint(x, y);
+  return e ? e.closest(`[data-dp="${DROP[el.dataset.dg]}"]`) : null;
+}
+function loop() {
+  if (!dg || !dg.on) return;
+  const bank = app.querySelector('.bank'), lim = bank ? bank.getBoundingClientRect().top : innerHeight;
+  if (dg.y < 90) scrollBy(0, -Math.round(4 + (90 - dg.y) / 5));
+  else if (dg.y > lim - 70 && dg.y < lim + (bank ? 16 : 1)) scrollBy(0, Math.round(4 + (dg.y - (lim - 70)) / 5));
+  const t = targetAt(dg.x, dg.y, dg.el);
+  if (t !== dg.over) { dg.over && dg.over.classList.remove('over'); t && t.classList.add('over'); dg.over = t; }
+  requestAnimationFrame(loop);
+}
+document.addEventListener('pointerdown', ev => {
+  const el = ev.target.closest('[data-dg]');
+  if (!el || el.disabled || ev.button > 0 || !S) return;
+  dg = {el, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, on: false, over: null, g: null};
+  try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+});
+document.addEventListener('pointermove', ev => {
+  if (!dg || ev.pointerId !== dg.id) return;
+  dg.x = ev.clientX; dg.y = ev.clientY;
+  if (!dg.on) {
+    if (Math.hypot(dg.x - dg.x0, dg.y - dg.y0) < 7) return;
+    dg.on = true; unsel();
+    const g = dg.el.cloneNode(true); g.className = 'ghost'; g.removeAttribute('data-dg');
+    g.style.width = Math.min(dg.el.offsetWidth + 4, innerWidth * .8) + 'px';
+    document.body.appendChild(g); dg.g = g; dg.el.classList.add('lift');
+    requestAnimationFrame(loop);
+  }
+  ev.preventDefault();
+  dg.g.style.left = dg.x + 'px'; dg.g.style.top = dg.y + 'px';
+}, {passive: false});
+function endDrag(ok) {
+  const d = dg; dg = null; if (!d) return;
+  if (d.g) d.g.remove();
+  d.el.classList.remove('lift');
+  if (d.over) d.over.classList.remove('over');
+  if (!ok) return;
+  if (!d.on) return tap(d.el);
+  const t = targetAt(d.x, d.y, d.el);
+  if (!t) return;
+  const k = d.el.dataset.dg;
+  if (k === 'c') tryPlace(t, d.el); else if (k === 'q') match(d.el, t); else placeOrder(d.el, t);
+}
+document.addEventListener('pointerup', ev => { if (dg && ev.pointerId === dg.id) endDrag(true); });
+document.addEventListener('pointercancel', () => endDrag(false));
+function tap(el) {
+  const k = el.dataset.dg;
+  if (k === 'c') { if (S.selS) return tryPlace(S.selS, el); unsel(); el.classList.add('sel'); S.selC = el; }
+  else if (k === 'q') { unsel(); el.classList.add('sel'); S.selQ = el; }
+  else { const s = app.querySelector('.os:not(.ok)'); if (s) placeOrder(el, s); }
+}
+
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('button');
+  if (!t || t.hasAttribute('data-dg')) return;
+  if (t.dataset.sorp !== undefined) return open(Math.floor(Math.random() * D.length), 'rellenar', 'dificil');
+  if (t.dataset.id !== undefined) return open(+t.dataset.id, 'rellenar');
+  if (t.dataset.home !== undefined) return home();
+  if (t.dataset.mode) { S.mode = t.dataset.mode; return draw(); }
+  if (t.dataset.lv) { lvl = t.dataset.lv; return draw(); }
+  if (t.dataset.defs !== undefined) { defs = !defs; t.textContent = defs ? 'Ocultar definiciones' : 'Mostrar definiciones'; t.classList.toggle('on', !defs); app.querySelector('.board').classList.toggle('nodef', !defs); return; }
+  if (t.dataset.hint !== undefined) return hint();
+  if (t.dataset.s !== undefined && !t.disabled) {
+    if (S.selC) return tryPlace(t, S.selC);
+    unsel(); t.classList.add('sel'); S.selS = t; return;
+  }
+  if (t.dataset.a !== undefined && !t.disabled) { if (S.selQ) match(S.selQ, t); return; }
+  if (t.dataset.nextl !== undefined) { S.li++; return ordenar(false); }
+  if (t.dataset.up !== undefined) { ov.classList.remove('on'); lvl = lvl === 'facil' ? 'medio' : 'dificil'; return draw(); }
+  if (t.dataset.again !== undefined) { ov.classList.remove('on'); return draw(); }
+  if (t.dataset.close !== undefined) { ov.classList.remove('on'); return home(); }
+});
+home();
+}
+</script>
+</body></html>
